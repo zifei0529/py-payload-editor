@@ -4,6 +4,59 @@
 
 set -e  # 遇到错误立即退出
 
+# 参数解析
+CHECK_UPDATE=false
+NO_INSTALL=false
+SKIP_UPDATE_CHECK=false
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --check-update|-c)
+            CHECK_UPDATE=true
+            shift
+            ;;
+        --no-install|-n)
+            NO_INSTALL=true
+            shift
+            ;;
+        --skip-update-check|-s)
+            SKIP_UPDATE_CHECK=true
+            shift
+            ;;
+        --check-update|-c)
+            if [ -f "auto-update.sh" ]; then
+                chmod +x auto-update.sh 2>/dev/null || true
+                ./auto-update.sh --check
+            else
+                echo "自动更新脚本未找到: auto-update.sh"
+                echo "请先运行正常安装流程"
+                exit 1
+            fi
+            exit 0
+            ;;
+        --help|-h)
+            echo "使用方法: $0 [选项]"
+            echo ""
+            echo "选项:"
+            echo "  -c, --check-update       检查更新但不安装"
+            echo "  -n, --no-install         不安装依赖，直接启动服务"
+            echo "  -s, --skip-update-check  跳过更新检查"
+            echo "  -h, --help               显示此帮助信息"
+            echo ""
+            echo "示例:"
+            echo "  $0                       正常安装并启动"
+            echo "  $0 --check-update        只检查更新"
+            echo "  $0 --no-install          更新后重启服务"
+            exit 0
+            ;;
+        *)
+            echo "未知参数: $1"
+            echo "使用 --help 查看帮助"
+            exit 1
+            ;;
+    esac
+done
+
 echo "================================================"
 echo "  PY Payload Editor - Mac 一键安装启动脚本"
 echo "================================================"
@@ -360,9 +413,92 @@ show_service_info() {
     echo ""
 }
 
+# 检查更新
+check_for_updates() {
+    if [ "$SKIP_UPDATE_CHECK" = true ]; then
+        log_info "跳过更新检查"
+        return 0
+    fi
+    
+    if ! command_exists git; then
+        log_warning "git未安装，跳过更新检查"
+        return 0
+    fi
+    
+    # 检查是否有远程仓库
+    if ! git remote get-url origin &>/dev/null; then
+        log_info "未配置远程仓库，跳过更新检查"
+        return 0
+    fi
+    
+    log_info "检查远程更新..."
+    
+    # 获取远程信息
+    if git fetch origin --quiet 2>/dev/null; then
+        local local_commit=$(git rev-parse HEAD 2>/dev/null)
+        local remote_commit=$(git rev-parse origin/master 2>/dev/null || git rev-parse origin/main 2>/dev/null)
+        
+        if [ -n "$local_commit" ] && [ -n "$remote_commit" ] && [ "$local_commit" != "$remote_commit" ]; then
+            # 检查本地是否领先
+            if git merge-base --is-ancestor "$remote_commit" "$local_commit" 2>/dev/null; then
+                log_info "本地版本领先于远程"
+                return 0
+            else
+                log_info "发现新版本可用"
+                local commit_count=$(git rev-list --count "$local_commit".."$remote_commit" 2>/dev/null || echo "未知")
+                local commit_msg=$(git log --oneline -1 "$remote_commit" 2>/dev/null || echo "无法获取提交信息")
+                
+                echo ""
+                echo "🔄 发现更新:"
+                echo "   • 更新数量: $commit_count 个提交"
+                echo "   • 最新提交: $commit_msg"
+                echo ""
+                
+                if [ "$CHECK_UPDATE" = true ]; then
+                    echo "✅ 更新检查完成，使用 --no-install 参数拉取更新"
+                    exit 0
+                fi
+                
+                read -p "是否立即更新？(y/N): " -n 1 -r
+                echo ""
+                if [[ $REPLY =~ ^[Yy]$ ]]; then
+                    log_info "开始更新..."
+                    if git pull origin $(git branch --show-current 2>/dev/null || echo "master"); then
+                        log_success "更新成功"
+                        return 2  # 表示已更新
+                    else
+                        log_error "更新失败"
+                        return 1
+                    fi
+                else
+                    log_info "跳过更新"
+                    return 0
+                fi
+            fi
+        else
+            log_info "已是最新版本"
+            return 0
+        fi
+    else
+        log_warning "无法检查更新，继续安装"
+        return 0
+    fi
+}
+
 # 主安装流程
 main() {
     log_info "开始安装过程..."
+    
+    # 检查更新
+    check_for_updates
+    local update_result=$?
+    
+    if [ $update_result -eq 2 ]; then
+        log_info "代码已更新，重新安装依赖..."
+        # 继续执行安装流程
+    elif [ $update_result -eq 1 ]; then
+        log_error "更新检查失败，继续安装"
+    fi
     
     # 1. 安装Homebrew
     install_homebrew
