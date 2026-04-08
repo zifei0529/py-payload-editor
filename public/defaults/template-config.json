@@ -1,9 +1,40 @@
 {
   "templates": [
-    { "name": "1单图", "path": "单图-模特图-自动排队解压.py", "workflowId": "1980218323608776706", "enabled": true },
-    { "name": "1多图", "path": "多图-模特图-自动排队解压.py", "workflowId": "1980218323608776706", "enabled": true },
-    { "name": "2单图", "path": "单图-模特图-自动排队解压 - 副本.py", "workflowId": "1980218323608776706", "enabled": true },
-    { "name": "2多图", "path": "多图-模特图-自动排队解压 - 副本.py", "workflowId": "1980218323608776706", "enabled": true }
-
+    {
+      "name": "1模特单图",
+      "path": "单图-模特图-自动排队解压.py",
+      "workflowId": "2033913728739053569",
+      "enabled": true
+    },
+    {
+      "name": "1模特多图",
+      "path": "多图-模特图-自动排队解压.py",
+      "workflowId": "2033913195827564546",
+      "enabled": true
+    },
+    {
+      "name": "2模特单图",
+      "path": "单图-模特图-自动排队解压 - 副本.py",
+      "workflowId": "2033913728739053569",
+      "enabled": true
+    },
+    {
+      "name": "2模特多图",
+      "path": "多图-模特图-自动排队解压 - 副本.py",
+      "workflowId": "2033913195827564546",
+      "enabled": true
+    },
+    {
+      "name": "1用户单图",
+      "path": "单图-用户图-自动排队解压.py",
+      "workflowId": "1980218323608776706",
+      "enabled": true
+    },
+    {
+      "name": "1用户多图",
+      "path": "多图-用户图-自动排队解压.py",
+      "workflowId": "2039613696346951681",
+      "enabled": true
+    }
   ]
 }
