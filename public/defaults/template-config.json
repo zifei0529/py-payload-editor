@@ -1,0 +1,9 @@
+{
+  "templates": [
+    { "name": "1单图", "path": "单图-模特图-自动排队解压.py", "workflowId": "1980218323608776706", "enabled": true },
+    { "name": "1多图", "path": "多图-模特图-自动排队解压.py", "workflowId": "1980218323608776706", "enabled": true },
+    { "name": "2单图", "path": "单图-模特图-自动排队解压 - 副本.py", "workflowId": "1980218323608776706", "enabled": true },
+    { "name": "2多图", "path": "多图-模特图-自动排队解压 - 副本.py", "workflowId": "1980218323608776706", "enabled": true }
+
+  ]
+}
